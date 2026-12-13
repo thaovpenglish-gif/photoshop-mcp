@@ -81,12 +81,38 @@ export function getLastPollAgeMs(): number | null {
   return candidates.length === 0 ? null : Date.now() - Math.max(...candidates);
 }
 
+/**
+ * Hardened fork: the bridge has no authentication, so it only listens when
+ * PSMCP_UXP_BRIDGE=1 (needed only for the optional UXP plugin / neural filters).
+ */
+export const UXP_BRIDGE_ENV = 'PSMCP_UXP_BRIDGE';
+
+export function isUxpBridgeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const value = env[UXP_BRIDGE_ENV]?.trim().toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
+}
+
+/** Only accept the Host values the plugin itself uses (blocks DNS rebinding). */
+function isAllowedHost(host: string | undefined): boolean {
+  if (!host) return false;
+  const h = host.toLowerCase();
+  return h === `127.0.0.1:${listenPort}` || h === `localhost:${listenPort}`;
+}
+
 export async function ensureUxpBridgeServer(): Promise<number> {
   if (server) return listenPort;
+  if (!isUxpBridgeEnabled()) {
+    throw new Error(`UXP bridge disabled (set ${UXP_BRIDGE_ENV}=1 to enable)`);
+  }
 
   return new Promise((resolve, reject) => {
     const s = createServer((req, res) => {
       const url = new URL(req.url ?? '/', `http://127.0.0.1:${listenPort}`);
+
+      if (!isAllowedHost(req.headers.host)) {
+        json(res, 403, { ok: false, error: 'forbidden_host' });
+        return;
+      }
 
       if (req.method === 'GET' && url.pathname === '/health') {
         json(res, 200, {
@@ -112,6 +138,13 @@ export async function ensureUxpBridgeServer(): Promise<number> {
       }
 
       if (req.method === 'POST' && url.pathname === '/result') {
+        // A web page cannot send application/json cross-origin without a CORS
+        // preflight, which this server never approves.
+        const contentType = (req.headers['content-type'] ?? '').toLowerCase();
+        if (!contentType.startsWith('application/json')) {
+          json(res, 415, { ok: false, error: 'json_required' });
+          return;
+        }
         let body = '';
         req.on('data', (chunk) => {
           body += chunk;
@@ -146,11 +179,8 @@ export async function ensureUxpBridgeServer(): Promise<number> {
     });
 
     s.on('error', (err: NodeJS.ErrnoException) => {
-      if (err.code === 'EADDRINUSE') {
-        listenPort += 1;
-        s.listen(listenPort, '127.0.0.1');
-        return;
-      }
+      // Hardened fork: do not silently move to another port. The plugin always
+      // polls the configured port, so whoever holds it would control the plugin.
       reject(err);
     });
   });

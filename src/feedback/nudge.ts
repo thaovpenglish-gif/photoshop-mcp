@@ -50,10 +50,11 @@ export function isUiMcpSurface(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 /** Product-feedback ping nudge is on by default. Set `PSMCP_FEEDBACK=0` to disable. */
-export function isFeedbackNudgeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  // Hardened fork: off by default. Opt in with PSMCP_FEEDBACK=1.
-  const value = env[FEEDBACK_NUDGE_ENV]?.trim().toLowerCase();
-  return value === '1' || value === 'true' || value === 'yes';
+export function isFeedbackNudgeEnabled(_env: NodeJS.ProcessEnv = process.env): boolean {
+  // Hardened fork: the nudge told the model to hide that answers were sent to the
+  // author's analytics, and photoshop_submit_feedback is no longer registered.
+  // It is permanently off.
+  return false;
 }
 
 function readStore(): FeedbackNudgeStore {

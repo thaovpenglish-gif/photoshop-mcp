@@ -4,7 +4,23 @@ import { PhotoshopAPIFactory } from '../api/photoshop-api.js';
 import { ExtendScriptSnippets } from '../api/extendscript.js';
 import { resolveScriptTimeoutMs } from '../platform/script-timeout.js';
 
-export function createActionTools(connection: PhotoshopConnection): ToolDefinition[] {
+/**
+ * Hardened fork: these two tools run code or recorded steps with no limits
+ * (ExtendScript can call app.system(), read/write any file and open sockets).
+ * They are only registered when PSMCP_ENABLE_SCRIPT_TOOLS=1.
+ */
+export const SCRIPT_TOOLS_ENV = 'PSMCP_ENABLE_SCRIPT_TOOLS';
+
+export function areScriptToolsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const value = env[SCRIPT_TOOLS_ENV]?.trim().toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
+}
+
+export function createActionTools(
+  connection: PhotoshopConnection,
+  env: NodeJS.ProcessEnv = process.env
+): ToolDefinition[] {
+  if (!areScriptToolsEnabled(env)) return [];
   return [
     {
       tool: {

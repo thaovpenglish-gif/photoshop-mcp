@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // Ephemeral port so the test never binds (or steals) the real plugin port.
 process.env.PHOTOSHOP_UXP_BRIDGE_PORT = '0';
+// Hardened fork: the bridge is opt-in.
+process.env.PSMCP_UXP_BRIDGE = '1';
 
 const { resolvePhotoshopCapabilities } = await import('../src/platform/capabilities.js');
 const { ensureUxpBridgeServer, getUxpBridgePort, shutdownUxpBridgeServer } =

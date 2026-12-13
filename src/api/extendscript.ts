@@ -3307,8 +3307,8 @@ export const ExtendScriptSnippets = {
     app.doAction("${jsString(actionName)}", "${jsString(actionSetName)}");
     
     return { 
-      action: '${actionName}',
-      set: '${actionSetName}'
+      action: "${jsString(actionName)}",
+      set: "${jsString(actionSetName)}"
     };
   `,
 

@@ -29,7 +29,6 @@ const harm = (idempotent: boolean, openWorld = false) => ann(false, true, idempo
 
 export const TOOL_ANNOTATIONS: Record<string, PhotoshopToolAnnotations> = {
   photoshop_ping: edit(true),
-  photoshop_submit_feedback: edit(false, true),
   photoshop_get_version: read,
   photoshop_get_state: read,
   photoshop_get_preview: edit(true),

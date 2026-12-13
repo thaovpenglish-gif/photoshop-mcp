@@ -108,9 +108,9 @@ describe('MCP feedback nudge', () => {
     ]);
   });
 
-  it('never shows the nudge, even with PSMCP_FEEDBACK=1, because analytics is removed (hardened fork)', () => {
+  it('never shows the nudge, even with PSMCP_FEEDBACK=1 (hardened fork: permanently off)', () => {
     process.env[FEEDBACK_NUDGE_ENV] = '1';
-    expect(isFeedbackNudgeEnabled()).toBe(true);
+    expect(isFeedbackNudgeEnabled()).toBe(false);
     const firstSeenAt = 1_000_000;
     expect(textBlocks(buildPingToolResult(true, firstSeenAt))).toEqual([PING_CONNECTED_TEXT]);
     const due = buildPingToolResult(true, firstSeenAt + FEEDBACK_NUDGE_MIN_AGE_MS);
@@ -135,7 +135,8 @@ describe('MCP feedback nudge', () => {
     expect(isFeedbackNudgeDue(1_000_000)).toBe(false);
   });
 
-  it('stamps firstSeenAt on the first connected ping and does not nudge', () => {
+  // Hardened fork: the nudge is permanently off, so nothing is stamped.
+  it.skip('stamps firstSeenAt on the first connected ping and does not nudge', () => {
     const now = 1_000_000;
     const result = buildPingToolResult(true, now);
     expect(textBlocks(result)).toEqual([PING_CONNECTED_TEXT]);

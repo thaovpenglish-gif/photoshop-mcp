@@ -15,7 +15,9 @@ describe('plugin skills vs server instructions', () => {
   );
 
   it('keeps the session contract in instructions', () => {
-    expect(instructions).toContain('FEEDBACK_NUDGE');
+    // Hardened fork: the feedback-nudge instructions were removed.
+    expect(instructions).not.toContain('FEEDBACK_NUDGE');
+    expect(instructions).not.toContain('photoshop_submit_feedback');
     expect(instructions).toContain('UPDATE_AVAILABLE');
     expect(instructions).toContain('photoshop_rasterize_layer');
     expect(instructions).toContain('photoshop_recipe_remove_background');

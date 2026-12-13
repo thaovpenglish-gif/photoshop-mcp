@@ -4,6 +4,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 // Must be set BEFORE the dynamic import below: the module reads the env var
 // at import time, and vitest hoists *static* imports above this assignment.
 process.env.PHOTOSHOP_UXP_BRIDGE_PORT = '0';
+// Hardened fork: the bridge is opt-in.
+process.env.PSMCP_UXP_BRIDGE = '1';
 
 const {
   ensureUxpBridgeServer,
