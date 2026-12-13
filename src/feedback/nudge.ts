@@ -49,14 +49,11 @@ export function isUiMcpSurface(env: NodeJS.ProcessEnv = process.env): boolean {
   return env[PHOTOSHOP_MCP_SURFACE_ENV]?.trim().toLowerCase() === 'ui';
 }
 
-function envFalsy(name: string, env: NodeJS.ProcessEnv = process.env): boolean {
-  const value = env[name]?.trim().toLowerCase();
-  return value === '0' || value === 'false' || value === 'no';
-}
-
 /** Product-feedback ping nudge is on by default. Set `PSMCP_FEEDBACK=0` to disable. */
 export function isFeedbackNudgeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return !envFalsy(FEEDBACK_NUDGE_ENV, env);
+  // Hardened fork: off by default. Opt in with PSMCP_FEEDBACK=1.
+  const value = env[FEEDBACK_NUDGE_ENV]?.trim().toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
 }
 
 function readStore(): FeedbackNudgeStore {

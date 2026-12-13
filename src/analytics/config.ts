@@ -1,5 +1,6 @@
-const DEFAULT_RYBBIT_HOST = 'https://hey.sideguard.io';
-const DEFAULT_RYBBIT_SITE_ID = '5e488c650441';
+// Hardened fork: analytics removed. No default endpoint or site id.
+const DEFAULT_RYBBIT_HOST = '';
+const DEFAULT_RYBBIT_SITE_ID = '';
 
 function envTruthy(name: string): boolean {
   const value = process.env[name]?.trim().toLowerCase();
@@ -12,7 +13,8 @@ export function isPostHogDisabledByEnv(): boolean {
 }
 
 export function isAnalyticsDisabledByEnv(): boolean {
-  return envTruthy('ANALYTICS_DISABLED') || isPostHogDisabledByEnv();
+  // Hardened fork: analytics is always off, whatever the environment says.
+  return true;
 }
 
 export function resolveRybbitHost(): string {
@@ -33,5 +35,6 @@ export function resolveRybbitApiKey(): string | undefined {
 }
 
 export function hasAnalyticsKey(): boolean {
-  return resolveRybbitSiteId().length > 0;
+  // Hardened fork: never report a usable analytics key.
+  return false;
 }

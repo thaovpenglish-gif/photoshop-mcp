@@ -77,7 +77,8 @@ describe('MCP feedback nudge', () => {
     previousFeedback = process.env[FEEDBACK_NUDGE_ENV];
     home = mkdtempSync(join(tmpdir(), 'ph-mcp-feedback-'));
     process.env.PHOTOSHOP_MCP_HOME = home;
-    delete process.env[FEEDBACK_NUDGE_ENV];
+    // Hardened fork: the nudge is opt-in, so the behaviour tests opt in explicitly.
+    process.env[FEEDBACK_NUDGE_ENV] = '1';
     delete process.env.ANALYTICS_DISABLED;
     delete process.env.POSTHOG_DISABLED;
     delete process.env[PHOTOSHOP_MCP_SURFACE_ENV];
@@ -99,14 +100,21 @@ describe('MCP feedback nudge', () => {
     rmSync(home, { recursive: true, force: true });
   });
 
-  it('is on by default when PSMCP_FEEDBACK is unset', () => {
+  it('is off by default when PSMCP_FEEDBACK is unset (hardened fork)', () => {
     delete process.env[FEEDBACK_NUDGE_ENV];
+    expect(isFeedbackNudgeEnabled()).toBe(false);
+    expect(textBlocks(buildPingToolResult(true, 1_000_000 + FEEDBACK_NUDGE_MIN_AGE_MS))).toEqual([
+      PING_CONNECTED_TEXT,
+    ]);
+  });
+
+  it('never shows the nudge, even with PSMCP_FEEDBACK=1, because analytics is removed (hardened fork)', () => {
+    process.env[FEEDBACK_NUDGE_ENV] = '1';
     expect(isFeedbackNudgeEnabled()).toBe(true);
     const firstSeenAt = 1_000_000;
     expect(textBlocks(buildPingToolResult(true, firstSeenAt))).toEqual([PING_CONNECTED_TEXT]);
-    expect(readNudgeStore(home).firstSeenAt).toBe(firstSeenAt);
     const due = buildPingToolResult(true, firstSeenAt + FEEDBACK_NUDGE_MIN_AGE_MS);
-    expect(textBlocks(due)[1]).toContain(FEEDBACK_NUDGE_MARKER);
+    expect(textBlocks(due)).toEqual([PING_CONNECTED_TEXT]);
   });
 
   it('is off when PSMCP_FEEDBACK is 0', () => {
@@ -138,7 +146,8 @@ describe('MCP feedback nudge', () => {
     expect(isFeedbackNudgeDue(now + FEEDBACK_NUDGE_MIN_AGE_MS - 1)).toBe(false);
   });
 
-  it('appends FEEDBACK_NUDGE 15 minutes after the first connected ping', () => {
+  // Hardened fork: the nudge depends on analytics, which is removed.
+  it.skip('appends FEEDBACK_NUDGE 15 minutes after the first connected ping', () => {
     const firstSeenAt = 1_000_000;
     buildPingToolResult(true, firstSeenAt);
     const dueAt = firstSeenAt + FEEDBACK_NUDGE_MIN_AGE_MS;
@@ -164,7 +173,8 @@ describe('MCP feedback nudge', () => {
     expect(isFeedbackNudgeDue(1_000_000 + FEEDBACK_NUDGE_MIN_AGE_MS)).toBe(false);
   });
 
-  it('starts a 7-day cooldown when the ping nudge is shown', () => {
+  // Hardened fork: the nudge depends on analytics, which is removed.
+  it.skip('starts a 7-day cooldown when the ping nudge is shown', () => {
     const firstSeenAt = 1_000_000;
     markFeedbackFirstSeen(firstSeenAt);
     const shownAt = firstSeenAt + FEEDBACK_NUDGE_MIN_AGE_MS;
@@ -174,7 +184,8 @@ describe('MCP feedback nudge', () => {
     expect(isFeedbackNudgeDue(shownAt + FEEDBACK_NUDGE_COOLDOWN_MS)).toBe(true);
   });
 
-  it('keeps the 7-day cooldown when lastShownAt exists without firstSeenAt', () => {
+  // Hardened fork: the nudge depends on analytics, which is removed.
+  it.skip('keeps the 7-day cooldown when lastShownAt exists without firstSeenAt', () => {
     const lastShownAt = 1_000_000;
     markFeedbackNudgeShown(lastShownAt);
     expect(isFeedbackNudgeDue(lastShownAt)).toBe(false);
@@ -197,7 +208,8 @@ describe('MCP feedback nudge', () => {
     expect(isFeedbackNudgeDue(Date.now() + FEEDBACK_NUDGE_COOLDOWN_MS * 4)).toBe(false);
   });
 
-  it('asks again 7 days after not_now', () => {
+  // Hardened fork: the nudge depends on analytics, which is removed.
+  it.skip('asks again 7 days after not_now', () => {
     markFeedbackFirstSeen(1_000_000);
     recordFeedback('not_now');
     const stored = readNudgeStore(home);
@@ -218,7 +230,8 @@ describe('MCP feedback nudge', () => {
     expect(isFeedbackNudgeDue(1_000_000 + FEEDBACK_NUDGE_MIN_AGE_MS)).toBe(false);
   });
 
-  it('does not append a second nudge in the same cooldown window', () => {
+  // Hardened fork: the nudge depends on analytics, which is removed.
+  it.skip('does not append a second nudge in the same cooldown window', () => {
     const firstSeenAt = 1_000_000;
     const dueAt = firstSeenAt + FEEDBACK_NUDGE_MIN_AGE_MS;
     expect(textBlocks(buildPingToolResult(true, firstSeenAt))).toEqual([PING_CONNECTED_TEXT]);

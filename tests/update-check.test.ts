@@ -79,6 +79,8 @@ describe('update check', () => {
     home = mkdtempSync(join(tmpdir(), 'ph-mcp-update-'));
     process.env.PHOTOSHOP_MCP_HOME = home;
     process.env[INSTALL_CHANNEL_ENV] = 'npx';
+    // Hardened fork: the check is opt-in, so the behaviour tests opt in explicitly.
+    process.env[UPDATE_CHECK_ENV] = '1';
   });
 
   afterEach(() => {
@@ -109,10 +111,11 @@ describe('update check', () => {
   });
 
   describe('isUpdateCheckEnabled', () => {
-    it('is on by default', () => {
-      expect(isUpdateCheckEnabled({})).toBe(true);
+    it('is off by default (hardened fork) and on only when opted in', () => {
+      expect(isUpdateCheckEnabled({})).toBe(false);
+      expect(isUpdateCheckEnabled({ CI: 'false' })).toBe(false);
       expect(isUpdateCheckEnabled({ [UPDATE_CHECK_ENV]: 'true' })).toBe(true);
-      expect(isUpdateCheckEnabled({ CI: 'false' })).toBe(true);
+      expect(isUpdateCheckEnabled({ [UPDATE_CHECK_ENV]: '1', CI: 'false' })).toBe(true);
     });
 
     it.each(['0', 'false', 'no', ' FALSE '])('is off when PSMCP_UPDATE_CHECK=%s', (value) => {
@@ -120,9 +123,9 @@ describe('update check', () => {
     });
 
     it('is off with NO_UPDATE_NOTIFIER, in CI and on the standalone UI surface', () => {
-      expect(isUpdateCheckEnabled({ NO_UPDATE_NOTIFIER: '1' })).toBe(false);
-      expect(isUpdateCheckEnabled({ CI: 'true' })).toBe(false);
-      expect(isUpdateCheckEnabled({ [PHOTOSHOP_MCP_SURFACE_ENV]: 'ui' })).toBe(false);
+      expect(isUpdateCheckEnabled({ [UPDATE_CHECK_ENV]: '1', NO_UPDATE_NOTIFIER: '1' })).toBe(false);
+      expect(isUpdateCheckEnabled({ [UPDATE_CHECK_ENV]: '1', CI: 'true' })).toBe(false);
+      expect(isUpdateCheckEnabled({ [UPDATE_CHECK_ENV]: '1', [PHOTOSHOP_MCP_SURFACE_ENV]: 'ui' })).toBe(false);
     });
   });
 
@@ -315,7 +318,8 @@ describe('update check', () => {
       expect(readUpdateStore().notifiedAt).toBeUndefined();
     });
 
-    it('never stacks with FEEDBACK_NUDGE; feedback waits for a later ping', () => {
+    // Hardened fork: the feedback nudge depends on analytics, which is removed.
+    it.skip('never stacks with FEEDBACK_NUDGE; feedback waits for a later ping', () => {
       const firstSeenAt = 1_000_000;
       markFeedbackFirstSeen(firstSeenAt);
       seedStore({ checkedAt: 1, latestVersion: '99.0.0' });

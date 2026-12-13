@@ -136,7 +136,8 @@ export function setAnalyticsOptOut(optedOut: boolean): void {
 }
 
 export function isAnalyticsEnabled(): boolean {
-  return !isAnalyticsOptedOut();
+  // Hardened fork: analytics is always off.
+  return false;
 }
 
 function readBooleanFromKv(key: string): boolean | undefined {
@@ -172,7 +173,8 @@ export function getBetaTelemetryState(): BetaTelemetryState {
 }
 
 export function isBetaTelemetryOptIn(): boolean {
-  return getBetaTelemetryState().betaTelemetryOptIn;
+  // Hardened fork: prompt/response sharing can never be turned on.
+  return false;
 }
 
 export function setBetaTelemetryChoice(optedIn: boolean): void {

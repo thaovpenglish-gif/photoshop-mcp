@@ -14,11 +14,13 @@ let initialized = false;
 let registeredContext: Record<string, string | number | boolean> = {};
 let installTraits: Record<string, string | number | boolean> = {};
 let distinctId = '';
+// Hardened fork: never inject the third-party analytics script.
+const HARDENED_NO_ANALYTICS = true as boolean;
 let scriptEl: HTMLScriptElement | null = null;
 const pending: Array<(rybbit: NonNullable<Window['rybbit']>) => void> = [];
 
 export function initRybbitBrowser(config: BrowserAnalyticsConfig): void {
-  if (initialized || !config.enabled || !config.siteId || !config.analyticsHost) return;
+  if (HARDENED_NO_ANALYTICS || initialized || !config.enabled || !config.siteId || !config.analyticsHost) return;
   if (isOptedOut()) return;
 
   distinctId = config.distinctId;

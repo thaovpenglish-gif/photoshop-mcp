@@ -83,7 +83,8 @@ function envTruthy(value: string | undefined): boolean {
  * and when the standalone UI spawns this server (its agent is not the user's host).
  */
 export function isUpdateCheckEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (envFalsy(env[UPDATE_CHECK_ENV])) return false;
+  // Hardened fork: off by default. Opt in with PSMCP_UPDATE_CHECK=1.
+  if (!envTruthy(env[UPDATE_CHECK_ENV])) return false;
   if (env.NO_UPDATE_NOTIFIER?.trim()) return false;
   if (envTruthy(env.CI)) return false;
   if (env[PHOTOSHOP_MCP_SURFACE_ENV]?.trim().toLowerCase() === 'ui') return false;

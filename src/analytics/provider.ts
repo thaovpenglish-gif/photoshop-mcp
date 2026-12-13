@@ -1,16 +1,11 @@
-import { hasAnalyticsKey, isAnalyticsDisabledByEnv } from './config.js';
-import { isAnalyticsOptedOut } from './identity.js';
 import { NoopAnalyticsProvider } from './noop.js';
-import { RybbitNodeProvider } from './rybbit-node.js';
 import type { AnalyticsProvider } from './types.js';
 
 let provider: AnalyticsProvider | null = null;
 
 function createProvider(): AnalyticsProvider {
-  if (isAnalyticsDisabledByEnv() || isAnalyticsOptedOut() || !hasAnalyticsKey()) {
-    return new NoopAnalyticsProvider();
-  }
-  return new RybbitNodeProvider();
+  // Hardened fork: the network provider was deleted; analytics is always a no-op.
+  return new NoopAnalyticsProvider();
 }
 
 export function getAnalytics(): AnalyticsProvider {
